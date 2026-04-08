@@ -1,0 +1,187 @@
+# Add to your existing tasks.yaml
+
+decompose_idea_task:
+  description: >
+    Analyze this startup idea: "{idea}"
+    
+    Break it down into 3 specific, actionable tasks as JSON:
+    
+    1. PRODUCT_TASK: What the Product Agent must deliver
+       - Value proposition (one sentence)
+       - Target user personas (2-3, with names and pain points)
+       - Core features (5, prioritized 1-5)
+       - User stories (3, "As a... I want... So that...")
+    
+    2. ENGINEER_TASK: What the Engineer Agent must build
+       - Landing page requirements (headline, features, CTA)
+       - Technical constraints (responsive, modern CSS)
+       - GitHub actions (branch, commit, PR)
+    
+    3. MARKETING_TASK: What the Marketing Agent must create
+       - Tagline (under 10 words)
+       - Cold email content (for investors/early users)
+       - Social media posts (Twitter, LinkedIn, Instagram)
+       - Launch announcement structure
+    
+    Return ONLY valid JSON with keys: product_task, engineer_task, marketing_task
+    Each task must be a string with specific, actionable instructions.
+  expected_output: >
+    A JSON object with three detailed task descriptions
+  agent: ceo_agent
+
+create_product_spec_task:
+  description: >
+    Based on the CEO's instruction: "{product_task}"
+    
+    Generate a complete product specification as JSON with:
+    
+    1. value_proposition (string): One sentence describing what this does and for whom
+    2. personas (array): 2-3 personas, each with:
+       - name (string)
+       - role (string) 
+       - pain_point (string, specific struggle)
+    3. features (array): 5 features, each with:
+       - name (string)
+       - description (string)
+       - priority (integer, 1=highest)
+    4. user_stories (array): 3 stories in exact format:
+       "As a [user], I want [action] so that [benefit]"
+    
+    Example of good output:
+    {{
+      "value_proposition": "Helping students save 60% on textbooks by enabling peer-to-peer sales",
+      "personas": [
+        {{"name": "Budget-Conscious Bella", "role": "College Junior", "pain_point": "Spends $800/semester on books"}}
+      ],
+      "features": [
+        {{"name": "Price Comparison", "description": "Shows lowest price across listings", "priority": 1}}
+      ],
+      "user_stories": [
+        "As a student, I want to list my books in 30 seconds so that I can get money before semester ends"
+      ]
+    }}
+    
+    Return ONLY valid JSON, no markdown formatting or explanations.
+  expected_output: >
+    JSON with fields: value_proposition, personas, features, user_stories
+  agent: product_agent
+
+# CRITICAL: This is the CEO review task that enables the feedback loop
+review_product_spec_task:
+  description: >
+    Review this product specification: "{spec}"
+    
+    Evaluate if it's ready for engineering and marketing. Check:
+    1. Is the value proposition clear and specific? (Not vague like "great product")
+    2. Are personas realistic with concrete pain points? (Not "students struggle")
+    3. Are features prioritized with clear descriptions? (Not just buzzwords)
+    4. Are user stories in the exact required format?
+    
+    Return JSON:
+    {{
+      "acceptable": true/false,
+      "feedback": "If false, specific changes needed",
+      "specific_issues": ["issue1", "issue2"]
+    }}
+    
+    Be harsh. Only mark acceptable if it's genuinely ready to build.
+  expected_output: >
+    JSON with acceptable (boolean), feedback (string), specific_issues (array)
+  agent: ceo_agent
+
+review_engineer_output_task:
+  description: >
+    Review the Engineer agent's HTML landing page against the product spec.
+    
+    Product Spec: {product_spec}
+    HTML Output: {html_output}
+    PR URL: {pr_url}
+    
+    Check:
+    1. Does headline match value proposition exactly?
+    2. Are all 5 features listed with correct names?
+    3. Is there a clear CTA button?
+    4. Is CSS responsive (mobile, tablet, desktop)?
+    5. Does design look professional (not default browser styles)?
+    
+    Return JSON:
+    {{
+      "acceptable": true/false,
+      "feedback": "Specific changes needed",
+      "specific_issues": ["issue1", "issue2"],
+      "pr_comment": "Comment to post on GitHub PR (if issues found)"
+    }}
+  expected_output: >
+    JSON with acceptable, feedback, specific_issues, pr_comment
+  agent: ceo_agent
+
+build_landing_page_task:
+  description: >
+    Build a complete HTML/CSS landing page based on this product spec: {product_spec}
+    
+    Requirements:
+    - Must have <!DOCTYPE html> and proper meta tags
+    - Headline must match product spec's value_proposition exactly
+    - Subheadline must explain the problem being solved
+    - Features section: list ALL 5 features from the spec with names and descriptions
+    - CTA button: "Get Started" or "Join Waitlist"
+    - CSS must be modern, responsive, and professional
+    - Must work on mobile (use viewport meta tag and media queries)
+    - Add hover effects on buttons and cards
+    - Include a simple footer with copyright
+    
+    Return ONLY the complete HTML code as a string, no explanations.
+    The HTML should be self-contained (CSS in <style> tag).
+  expected_output: >
+    Complete HTML/CSS code for a production-ready landing page
+  agent: engineer_agent
+  tools: [github_pr_tool]
+
+create_marketing_assets_task:
+  description: >
+    Create marketing assets for this product.
+    
+    Product Spec: {product_spec}
+    GitHub PR URL: {pr_url}
+    
+    Generate and SEND (via tools):
+    
+    1. tagline (string, under 10 words, punchy and memorable)
+    2. short_description (string, 2-3 sentences explaining value)
+    3. cold_email (string) - Personalized outreach to potential early user/investor
+       - Subject line: compelling
+       - Body: problem → solution → ask
+       - Send using email_tool to your test email
+    4. social_posts (array of 3) - For Twitter/X, LinkedIn, Instagram
+       - Each with platform and post text
+       - Include relevant hashtags
+    
+    After generating, MUST:
+    - Send the cold email using email_tool
+    - Post to Slack using slack_tool with Block Kit formatting
+    
+    Return JSON with all generated content and send statuses.
+  expected_output: >
+    JSON with tagline, short_description, cold_email, social_posts, email_status, slack_status
+  agent: marketing_agent
+  tools: [email_tool, slack_tool]
+
+final_summary_task:
+  description: >
+    Compile a final summary of the entire startup launch.
+    
+    Product Spec: {product_spec}
+    PR URL: {pr_url}
+    Marketing Assets: {marketing_assets}
+    
+    Create a comprehensive Slack announcement that includes:
+    - Product name and tagline
+    - What problem it solves
+    - Link to GitHub PR
+    - Key features (list top 3)
+    - Call to action
+    
+    This will be posted to #launches channel.
+  expected_output: >
+    Slack Block Kit formatted message
+  agent: ceo_agent

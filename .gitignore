@@ -1,0 +1,22 @@
+# Environment variables (contains secrets)
+.env
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+
+# Message history (generated during runs)
+message_history.json
+
+# Log files
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
