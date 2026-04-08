@@ -6,51 +6,70 @@
 
 ---
 
-## Agent Architecture
+## Agent Architecture with Feedback Loop
 
 ```
 ┌─────────────────────┐
-│      CEO Agent      │
-│   (Orchestrator)    │
+│ CEO Agent           │
+│ (Orchestrator)      │
 └──────────┬──────────┘
            │
-     Task Assignment
+           │ 1. Decompose idea into tasks
+           ▼
+┌─────────────────────┐
+│ Product Agent       │
+│ Creates spec        │
+└──────────┬──────────┘
            │
-┌──────────┼──────────┐
-│          │          │
-▼          ▼          ▼
-┌─────────────┐ ┌─────────────┐ ┌─────────────┐
-│   Product   │ │  Engineer   │ │ Marketing   │
-│    Agent    │ │    Agent    │ │    Agent    │
-└──────┬──────┘ └──────┬──────┘ └──────┬──────┘
-       │               │               │
- Product Spec      GitHub PR      Email/Slack
-       │               │               │
-       ▼               ▼               ▼
-┌─────────────┐ ┌─────────────┐ ┌─────────────┐
-│   Output    │ │   Output    │ │   Output    │
-└─────────────┘ └─────────────┘ └─────────────┘
+           │ 2. Returns product spec
+           ▼
+┌─────────────────────┐
+│ CEO Reviews Spec    │
+└──────────┬──────────┘
+           │
+   ┌───────┴────────┐
+   │                │
+   │ 3a. Accept     │ 3b. Reject
+   ▼                ▼
+┌─────────────┐  ┌─────────────────┐
+│ Engineer    │  │ Revision Req    │
+└─────────────┘  └────────┬────────┘
+                          │
+                          ▼
+                 ┌─────────────┐
+                 │ Product Rev │
+                 └──────┬──────┘
+                        │
+                        ▼
+                 ┌─────────────┐
+                 │ CEO Reviews │
+                 └─────────────┘
 ```
 
 ---
 
-## Agent Communication Flow
+### Actual Communication Flow with Feedback
 
-| Sender | Receiver | Message Type | Purpose |
-|--------|----------|--------------|---------|
-| CEO | Product | task | Decompose idea into product spec |
-| Product | CEO | result | Return product specification |
-| CEO | Product | revision_request | Request improvements |
-| CEO | Engineer | task | Send product spec |
-| Engineer | CEO | result | Return GitHub PR |
-| CEO | Marketing | task | Send spec + PR |
-| Marketing | CEO | result | Confirm email + Slack |
+| Step | Sender | Receiver | Message Type | Purpose |
+|------|--------|----------|--------------|---------|
+| 1 | CEO | Product | task | Decompose idea |
+| 2 | Product | CEO | result | Return spec |
+| 3 | CEO | Product | revision_request | Feedback loop |
+| 4 | Product | CEO | result | Revised spec |
+| 5 | CEO | Engineer | task | Send spec |
+| 6 | Engineer | CEO | result | PR |
+| 7 | CEO | Marketing | task | Send spec |
+| 8 | Marketing | CEO | result | Email + Slack |
 
 ---
 
-## Feedback Loop
+### Visual Feedback Loop
 
-The CEO agent reviews outputs and may request revisions (up to 3 attempts), enabling dynamic decision-making rather than a fixed pipeline.
+```
+Product → CEO Review → Accept?
+      ↑        ↓ No
+      └── Revision Request
+```
 
 ---
 
