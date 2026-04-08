@@ -50,7 +50,7 @@ pip install -r requirements.txt
 
 ---
 
-### 4. Create Environment File
+### 4. Create an Environment File
 
 ```bash
 cp .env.example .env
