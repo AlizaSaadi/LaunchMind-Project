@@ -1,5 +1,13 @@
 # LaunchMind - Multi-Agent Startup Builder
 
+[![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logoColor=white&logo=python)](https://www.python.org/)
+[![Groq](https://img.shields.io/badge/Groq-F54E00?style=flat&logoColor=white&logo=groq)](https://console.groq.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?style=flat&logoColor=white&logo=pydantic)](https://docs.pydantic.dev/)
+
+[![GitHub API](https://img.shields.io/badge/GitHub%20API-181717?style=flat&logoColor=white&logo=github)](https://docs.github.com/en/rest)
+[![Slack API](https://img.shields.io/badge/Slack%20API-4A154B?style=flat&logoColor=white&logo=slack)](https://api.slack.com/)
+[![SendGrid](https://img.shields.io/badge/SendGrid-1A82E2?style=flat&logoColor=white)](https://sendgrid.com/)
+
 ## Startup Idea
 
 **Remote Team Productivity Tool** - A tool for remote teams that automatically tracks project progress, identifies bottlenecks, and suggests task reassignments based on individual workload and expertise. The tool helps project managers identify issues before they become problems, team leads optimize task distribution, and team members gain clear visibility into responsibilities and deadlines.
